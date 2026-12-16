@@ -112,15 +112,20 @@ class DatabaseService {
     return updated;
   }
 
-  Future<void> updateModule(String moduleId, bool isCompleted) async {
+  Future<int> updateModule(
+    String moduleId,
+    bool isCompleted,
+    String name,
+  ) async {
     final db = await getDatabase();
 
-    await db.update(
+    final updated = await db.update(
       'modules',
-      {'is_completed': isCompleted ? 1 : 0},
+      {'is_completed': isCompleted ? 1 : 0, 'name': name},
       where: 'id = ?',
       whereArgs: [moduleId],
     );
+    return updated;
   }
 
   Future<bool> hasModules(String courseId) async {

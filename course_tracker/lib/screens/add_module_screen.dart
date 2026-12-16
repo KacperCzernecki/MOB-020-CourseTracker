@@ -7,7 +7,8 @@ import 'package:uuid/uuid.dart';
 
 class AddModuleScreen extends StatefulWidget {
   final String courseId;
-  const AddModuleScreen({super.key, required this.courseId});
+  final Module? module;
+  const AddModuleScreen({super.key, required this.courseId, this.module});
   @override
   State<AddModuleScreen> createState() => _AddModuleScreenState();
 }
@@ -25,9 +26,21 @@ class _AddModuleScreenState extends State<AddModuleScreen> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    if (widget.module != null) {
+      _nameController.text = widget.module!.name;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Dodaj moduł")),
+      appBar: AppBar(
+        title: widget.module == null
+            ? const Text("Dodaj moduł")
+            : const Text("Edytuj moduł"),
+      ),
       body: Form(
         key: _formKey,
         child: Padding(
@@ -53,11 +66,11 @@ class _AddModuleScreenState extends State<AddModuleScreen> {
                   if (_formKey.currentState!.validate()) {
                     final order = await _db.getLastNumber(widget.courseId);
                     final newModule = Module(
-                      id: _uuid.v4(),
+                      id: widget.module?.id ?? _uuid.v4(),
                       name: name,
-                      parentId: widget.courseId,
-                      order: order,
-                      isCompleted: false,
+                      parentId: widget.module?.parentId ?? widget.courseId,
+                      order: widget.module?.order ?? order,
+                      isCompleted: widget.module?.isCompleted ?? false,
                     );
                     if (!context.mounted) return;
                     Navigator.pop(context, newModule);

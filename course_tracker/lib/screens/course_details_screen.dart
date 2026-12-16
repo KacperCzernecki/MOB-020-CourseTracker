@@ -84,6 +84,49 @@ class _CourseDetailsScreenState extends State<CourseDetailsScreen> {
     }
   }
 
+  Future<void> _editModule(Module module) async {
+    try {
+      final updatedModule = await Navigator.push<Module>(
+        context,
+        MaterialPageRoute(
+          builder: (context) =>
+              AddModuleScreen(courseId: widget.course.id, module: module),
+        ),
+      );
+      if (!mounted) return;
+      if (updatedModule != null) {
+        final updated = await _db.updateModule(
+          updatedModule.id,
+          updatedModule.isCompleted,
+          updatedModule.name,
+        );
+        await _loadModules();
+        if (updated == 0) {
+          if (!mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                "Nie udało się zaktualizować modułu.",
+                style: TextStyle(color: Colors.red),
+              ),
+            ),
+          );
+          return;
+        }
+      }
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            "Wystąpił błąd podczas aktualizacji modułu.",
+            style: TextStyle(color: Colors.red),
+          ),
+        ),
+      );
+    }
+  }
+
   Future<void> _editCourse() async {
     final course = await Navigator.push<Course>(
       context,
@@ -308,6 +351,9 @@ class _CourseDetailsScreenState extends State<CourseDetailsScreen> {
                                   fontSize: 15,
                                 ),
                               ),
+                              onTap: () {
+                                _editModule(_modules[index]);
+                              },
                               trailing: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
@@ -319,6 +365,7 @@ class _CourseDetailsScreenState extends State<CourseDetailsScreen> {
                                         await _db.updateModule(
                                           _modules[index].id,
                                           value,
+                                          _modules[index].name,
                                         );
                                         await _loadModules();
                                       } catch (error) {
