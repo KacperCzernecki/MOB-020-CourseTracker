@@ -24,12 +24,19 @@ class _CourseDetailsScreenState extends State<CourseDetailsScreen> {
   bool _isLoading = true;
   String? _errorMessage;
   late Course _course;
+  final _searchController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
     _loadModules();
     _course = widget.course;
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadModules() async {
@@ -56,6 +63,14 @@ class _CourseDetailsScreenState extends State<CourseDetailsScreen> {
     setState(() {
       _isLoading = false;
     });
+  }
+
+  List<Module> _getFilteredModules() {
+    final query = _searchController.text.trim().toLowerCase();
+    final filtered = _modules.where(
+      (module) => module.name.toLowerCase().contains(query),
+    );
+    return filtered.toList();
   }
 
   Future<void> _addModule() async {
@@ -273,6 +288,7 @@ class _CourseDetailsScreenState extends State<CourseDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final filteredModules = _getFilteredModules();
     return Scaffold(
       appBar: AppBar(
         title: Column(
@@ -302,6 +318,16 @@ class _CourseDetailsScreenState extends State<CourseDetailsScreen> {
         padding: EdgeInsets.all(5),
         child: Column(
           children: [
+            TextField(
+              controller: _searchController,
+              decoration: const InputDecoration(
+                labelText: "Szukaj modułu",
+                prefixIcon: Icon(Icons.search),
+              ),
+              onChanged: (value) {
+                setState(() {});
+              },
+            ),
             Expanded(
               child: Center(
                 child: _isLoading
@@ -331,41 +357,49 @@ class _CourseDetailsScreenState extends State<CourseDetailsScreen> {
                           Text("Dodaj pierwszy moduł, aby śledzić postępy"),
                         ],
                       )
+                    : filteredModules.isEmpty
+                    ? Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.question_mark),
+                          Text("Nie znaleziono modułów"),
+                        ],
+                      )
                     : ListView.builder(
-                        itemCount: _modules.length,
+                        itemCount: filteredModules.length,
                         itemBuilder: (context, index) {
                           return Card(
                             child: ListTile(
                               title: Text(
-                                '${_modules[index].order}. ${_modules[index].name}',
+                                '${filteredModules[index].order}. ${filteredModules[index].name}',
                                 style: TextStyle(fontWeight: FontWeight.bold),
                               ),
                               subtitle: Text(
-                                _modules[index].isCompleted
+                                filteredModules[index].isCompleted
                                     ? "Ukończono"
                                     : "W trakcie",
                                 style: TextStyle(
-                                  color: _modules[index].isCompleted
+                                  color: filteredModules[index].isCompleted
                                       ? Colors.green
                                       : Colors.red,
                                   fontSize: 15,
                                 ),
                               ),
                               onTap: () {
-                                _editModule(_modules[index]);
+                                _editModule(filteredModules[index]);
                               },
                               trailing: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Checkbox(
-                                    value: _modules[index].isCompleted,
+                                    value: filteredModules[index].isCompleted,
                                     onChanged: (bool? value) async {
                                       if (value == null) return;
                                       try {
                                         await _db.updateModule(
-                                          _modules[index].id,
+                                          filteredModules[index].id,
                                           value,
-                                          _modules[index].name,
+                                          filteredModules[index].name,
                                         );
                                         await _loadModules();
                                       } catch (error) {
@@ -383,7 +417,7 @@ class _CourseDetailsScreenState extends State<CourseDetailsScreen> {
                                   ),
                                   IconButton(
                                     onPressed: () async {
-                                      _deleteModule(_modules[index].id);
+                                      _deleteModule(filteredModules[index].id);
                                     },
                                     icon: const Icon(Icons.delete),
                                   ),

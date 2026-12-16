@@ -13,6 +13,9 @@ class CourseList extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) {
+    if (courses.isEmpty) {
+      return const Center(child: Text("Brak kursów do wyświetlenia"));
+    }
     return ListView.builder(
       itemCount: courses.length,
       itemBuilder: (context, index) {
