@@ -286,9 +286,23 @@ class _CourseDetailsScreenState extends State<CourseDetailsScreen> {
     }
   }
 
+  int _calculateProgress() {
+    if (_modules.isEmpty) {
+      return 0;
+    }
+    final modules = _modules.length;
+    final finishedModules = _modules.where((module) {
+      return module.isCompleted == true;
+    }).length;
+
+    final progress = (finishedModules / modules) * 100;
+    return progress.round();
+  }
+
   @override
   Widget build(BuildContext context) {
     final filteredModules = _getFilteredModules();
+    final progress = _calculateProgress();
     return Scaffold(
       appBar: AppBar(
         title: Column(
@@ -327,6 +341,16 @@ class _CourseDetailsScreenState extends State<CourseDetailsScreen> {
               onChanged: (value) {
                 setState(() {});
               },
+            ),
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Row(children: [Text('Postęp kursu: $progress%')]),
+            ),
+            LinearProgressIndicator(
+              value: progress > 0 ? progress / 100 : 0,
+              minHeight: 8,
+              borderRadius: BorderRadius.circular(100),
+              color: Colors.green,
             ),
             Expanded(
               child: Center(
