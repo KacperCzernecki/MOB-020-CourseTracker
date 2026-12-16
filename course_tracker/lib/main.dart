@@ -34,7 +34,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final courses = <Course>[];
   final db = DatabaseService();
   final _searchController = TextEditingController();
-  String? _source = null;
+  String? _source;
   bool _sortAscending = true;
   bool _isLoading = true;
   String? _errorMessage;
@@ -139,17 +139,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 DropdownButtonFormField<String?>(
                   items: [
                     DropdownMenuItem(
-                      child: Text("Wszystkie źródła"),
                       value: null,
+                      child: Text("Wszystkie źródła"),
                     ),
-                    ...sources
-                        .map(
-                          (source) => DropdownMenuItem(
-                            value: source,
-                            child: Text(source),
-                          ),
-                        )
-                        .toList(),
+                    ...sources.map(
+                      (source) =>
+                          DropdownMenuItem(value: source, child: Text(source)),
+                    ),
                   ],
                   onChanged: (value) {
                     setState(() {
